@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo: Ética e Inovação em Medicina</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .option-card:hover:not(:disabled) {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-6 md:p-10 transition-all duration-500">
+        
+        <!-- Cabeçalho do Quiz -->
+        <div class="text-center border-b border-slate-200 pb-6 mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900">Quiz: Ética e Inovação Tecnológica em Medicina</h1>
+            <p class="mt-2 text-slate-600">Teste seus conhecimentos com base no artigo de José Geraldo de Freitas Drumond.</p>
+        </div>
+
+        <!-- Conteúdo do Quiz (Questão, Opções, etc.) -->
+        <div id="quiz-content">
+            <div class="flex justify-between items-center mb-6">
+                <div id="question-counter" class="text-sm font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full"></div>
+                <div id="score-counter" class="text-sm font-semibold text-slate-500">Pontuação: 0</div>
+            </div>
+            
+            <h2 id="question-text" class="text-lg md:text-xl font-semibold mb-6 text-slate-800"></h2>
+            
+            <div id="options-container" class="grid grid-cols-1 gap-4">
+                <!-- As opções serão inseridas aqui pelo JavaScript -->
+            </div>
+            
+            <!-- Feedback e Botão de Próxima Questão -->
+            <div id="feedback-section" class="mt-8 hidden">
+                <div id="feedback-justification" class="bg-white p-4 rounded-lg text-sm"></div>
+                <button id="next-button" class="w-full mt-6 bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors duration-300 shadow-md">Próxima Questão</button>
+            </div>
+        </div>
+
+        <!-- Tela de Resultados Finais -->
+        <div id="results-screen" class="hidden text-center">
+            <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-4">Quiz Finalizado!</h2>
+            <div id="final-score" class="text-4xl font-bold text-blue-600 mb-2"></div>
+            <div id="final-percentage" class="text-lg text-slate-600 mb-6"></div>
+            <div id="results-message" class="text-md font-medium text-slate-700 mb-8 p-4 bg-slate-100 rounded-lg"></div>
+            <button id="restart-button" class="w-full md:w-auto bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-300 shadow-md">Refazer o Quiz</button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Com base na análise histórica da medicina apresentada no texto, é correto afirmar que:",
+                options: [
+                    "O desenvolvimento da medicina científica foi um processo linear e contínuo desde a Antiguidade Grega, com o século XVII destacando-se pela invenção do estetoscópio por William Harvey.",
+                    "A bacteriologia, impulsionada por Claude Bernard na França, foi o marco que, segundo Rosemberg, permitiu pela primeira vez uma redução significativa da mortalidade humana já no século XIX.",
+                    "O século XIX foi caracterizado por uma dicotomia, com a medicina francesa focada na transformação de hospitais em centros de pesquisa e a alemã, com figuras como Rudolf Virchow, aprofundando o uso de tecnologias como o microscópio para o diagnóstico baseado em células e tecidos.",
+                    "Andreas Vesalius e Giovanni Battista Morgagni são considerados, respectivamente, os pais da fisiologia e da histologia, tendo estabelecido as bases da medicina experimental no Renascimento."
+                ],
+                answer: 2,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> O texto afirma que o desenvolvimento foi 'gradual e por vezes paradoxal', não linear. Além disso, o estetoscópio foi inventado por Laennec, e William Harvey descreveu a circulação sanguínea.",
+                    "<strong>Análise (Incorreta):</strong> A bacteriologia foi impulsionada por Koch e Pasteur. Rosemberg é citado afirmando que a redução significativa da mortalidade ocorreu apenas no século XX, não no XIX.",
+                    "<strong>Análise (Correta):</strong> Esta alternativa descreve com precisão a dicotomia apresentada no texto: a medicina francesa transformando hospitais em centros de pesquisa e a alemã, com Virchow, sendo pioneira no uso do microscópio para a patologia celular.",
+                    "<strong>Análise (Incorreta):</strong> O texto atribui a Vesalius a paternidade da anatomia moderna e a Morgagni a da anatomia patológica. Harvey (fisiologia) e Malpighi (histologia) são de um período posterior e não do Renascimento."
+                ]
+            },
+            {
+                question: "O autor discute a complexa relação entre inovação tecnológica e custos na saúde. Segundo a perspectiva de Weisbrod, apresentada no artigo, pode-se inferir que:",
+                options: [
+                    "A introdução de qualquer nova tecnologia no setor da saúde invariavelmente segue uma trajetória de U invertido, na qual os custos inicialmente altos são progressivamente reduzidos até a erradicação da doença.",
+                    "As \"tecnologias intermediárias\", como transplantes e quimioterapia, representam o estágio de maior custo, pois visam ajustar o paciente a uma doença já estabelecida para adiar sua morte, em contraste com a \"alta tecnologia\" da prevenção, que é mais barata.",
+                    "O modelo de Weisbrod é universalmente aplicável a todas as condições de saúde, pois demonstra que o desenvolvimento de vacinas, como a da poliomielite, sempre representa a fase final e de menor custo no combate a qualquer enfermidade.",
+                    "A \"não-tecnologia\" é a fase de maior dispêndio financeiro, pois a ausência de conhecimento sobre a doença exige cuidados paliativos e de enfermagem prolongados, como no caso de cirroses hepáticas avançadas."
+                ],
+                answer: 1,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> O texto menciona que o próprio esquema de U invertido é questionado, sendo válido apenas para alguns casos, como o de doenças transmissíveis, e não para todas as situações.",
+                    "<strong>Análise (Correta):</strong> O artigo descreve o modelo de Weisbrod, onde as 'tecnologias intermediárias' (tratamento de doenças já instaladas) são a fase de maiores custos, enquanto a 'alta tecnologia' (prevenção, como vacinas) representa custos baixos.",
+                    "<strong>Análise (Incorreta):</strong> O texto aponta que o modelo é questionado, pois à medida que a expectativa de vida aumenta, os custos para doenças crônicas tendem a subir, o que o torna não universalmente aplicável.",
+                    "<strong>Análise (Incorreta):</strong> Na fase de 'não-tecnologia', o texto afirma que 'pouco ou nada a ser feito implicaria em gastos baixos'. Os custos mais altos estão nas tecnologias intermediárias."
+                ]
+            },
+            {
+                question: "O artigo aponta particularidades do setor saúde que o diferenciam de outras atividades econômicas. De acordo com Campos e Albuquerque, uma dessas especificidades é:",
+                options: [
+                    "A padronização dos processos de trabalho, que permite uma produção em escala e a consequente redução de custos, similar à que ocorre nos processos industriais.",
+                    "A soberania do consumidor, pois o paciente, detendo toda a informação necessária, pode decidir racionalmente entre diferentes opções terapêuticas.",
+                    "O fenômeno cumulativo da tecnologia, onde a introdução de novos métodos diagnósticos substitui completamente as tecnologias mais antigas, tornando o sistema mais eficiente.",
+                    "A assimetria de informações, na qual o paciente não possui o conhecimento técnico para decidir qual tratamento adquirir, quebrando uma regra fundamental de mercado."
+                ],
+                answer: 3,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> O texto afirma o exato oposto: 'nem insumos nem processos são padronizáveis' e o trabalho em saúde é 'basicamente artesanal'.",
+                    "<strong>Análise (Incorreta):</strong> O artigo destaca que a soberania do consumidor não existe no setor saúde justamente pela falta de informação técnica por parte do paciente.",
+                    "<strong>Análise (Incorreta):</strong> O fenômeno no setor saúde é descrito como cumulativo, onde as tecnologias se somam em vez de se substituírem (ex: ECG não substituiu a ausculta cardíaca).",
+                    "<strong>Análise (Correta):</strong> Esta é a primeira especificidade apontada por Campos e Albuquerque: o consumidor (paciente) não detém a informação necessária para decidir, o que caracteriza a assimetria de informações."
+                ]
+            },
+            {
+                question: "O autor aborda o conceito de \"perplexidade ética\" gerada pela \"tecnociência\" contemporânea. Essa perplexidade, segundo o texto, decorre fundamentalmente do fato de que:",
+                options: [
+                    "O avanço tecnológico na medicina eliminou completamente as utopias humanas da eternidade e da beleza.",
+                    "O ritmo das descobertas científicas é significativamente mais veloz do que a capacidade da sociedade de realizar uma reflexão moral sobre suas consequências.",
+                    "As inovações tecnológicas, por serem financiadas exclusivamente por capitais privados, visam apenas à lógica de mercado.",
+                    "Os direitos humanos, conforme a visão de Bobbio, tornaram-se obsoletos para proteger o indivíduo contra o poder tecnológico."
+                ],
+                answer: 1,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> O texto argumenta que a tecnologia é responsável pelo 'florescimento' dessas utopias, e não pela sua eliminação.",
+                    "<strong>Análise (Correta):</strong> O artigo aponta a 'luta desigual entre a velocidade das descobertas e a capacidade de reflexão moral sobre elas' como a fonte da perplexidade ética.",
+                    "<strong>Análise (Incorreta):</strong> O texto menciona que a tecnologia é um bem 'simultaneamente público e privado (devido ao seu duplo financiamento)'.",
+                    "<strong>Análise (Incorreta):</strong> A visão de Bobbio, citada no texto, é que os direitos 'nascem' como novos instrumentos de proteção exatamente em resposta às novas ameaças do poder tecnológico."
+                ]
+            },
+            {
+                question: "Ao discutir a distribuição global de investimentos em P&D em saúde, o artigo destaca o \"hiato 10/90\". Este conceito refere-se:",
+                options: [
+                    "À constatação de que 90% dos investimentos são para doenças do Tipo I, enquanto 10% vão para doenças do Tipo III.",
+                    "A uma proposta da OMS para que países ricos invistam 10% de seu PIB em saúde e os pobres, 90%.",
+                    "Ao fato de que aproximadamente 10% dos gastos mundiais em pesquisa em saúde são destinados a doenças que representam mais de 90% da carga mundial de morbimortalidade.",
+                    "A uma análise de que a cada 10 inovações, 9 fracassam em reduzir os custos da assistência médica."
+                ],
+                answer: 2,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> Embora a ideia de desigualdade seja correta, a proporção 10/90 não se refere a tipos específicos de doença, mas à relação geral entre gastos em P&D e a carga global de doenças.",
+                    "<strong>Análise (Incorreta):</strong> O texto não menciona nenhuma proposta de investimento baseada no PIB com essa proporção.",
+                    "<strong>Análise (Correta):</strong> O artigo define o 'hiato 10/90' exatamente assim, atribuindo o termo ao Global Forum for Health Research.",
+                    "<strong>Análise (Incorreta):</strong> O conceito não se refere a uma taxa de sucesso ou fracasso de tecnologias, mas sim à alocação de recursos para pesquisa."
+                ]
+            },
+            {
+                question: "O autor questiona se os avanços científicos não estariam alterando a missão do médico. A principal transformação de paradigma preocupante, apontada no final do artigo, é a possibilidade de o médico:",
+                options: [
+                    "Ser induzido a abandonar o conhecimento empírico e misterioso que marcou a medicina até o século XIX.",
+                    "Transformar-se de um promotor da saúde, focado no cuidado e alívio do sofrimento, em um mero manipulador da vida humana.",
+                    "Passar a atuar exclusivamente na prevenção de doenças, negligenciando o tratamento de enfermidades já instaladas.",
+                    "Rejeitar o uso de tecnologias modernas por considerá-las uma usurpação da cultura médica."
+                ],
+                answer: 1,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> O texto valoriza o desenvolvimento científico como um avanço sobre o conhecimento puramente empírico, e não como uma perda.",
+                    "<strong>Análise (Correta):</strong> A conclusão do artigo expressa exatamente essa preocupação: que os avanços tecnológicos podem estar induzindo uma cultura de 'transformar o profissional médico mais num manipulador de vidas do que em promotor da saúde humana'.",
+                    "<strong>Análise (Incorreta):</strong> A preocupação não é o abandono do tratamento, mas o uso da tecnologia a 'qualquer custo' para manter a vida, mesmo sem qualidade, o que é diferente de focar apenas na prevenção.",
+                    "<strong>Análise (Incorreta):</strong> O autor não sugere a rejeição da tecnologia, mas sim um uso prudente e ético, para evitar a 'submissão do paciente à ideologia do cientificismo ou à lógica de mercado'."
+                ]
+            },
+            {
+                question: "A partir das definições apresentadas no texto, a \"inovação tecnológica\" é compreendida como:",
+                options: [
+                    "A criação de novos conceitos que estruturam a percepção da realidade, sinônimo de pesquisa básica.",
+                    "O processo social que produz conhecimento de forma válida e generalizável.",
+                    "A apropriação pela sociedade de novos conhecimentos e a utilização das descobertas da ciência nos diferentes setores.",
+                    "A transformação de pessoas e instituições, essencial para as ciências humanas."
+                ],
+                answer: 2,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> Esta é a definição de 'invenção' apresentada no texto.",
+                    "<strong>Análise (Incorreta):</strong> Esta é a definição de 'pesquisa'.",
+                    "<strong>Análise (Correta):</strong> O texto define 'inovação tecnológica' como 'a apropriação pela sociedade de novos conhecimentos e a utilização das descobertas da ciência e da tecnologia nos diferentes setores'.",
+                    "<strong>Análise (Incorreta):</strong> Esta se refere ao terceiro processo social da pesquisa segundo Lolas, a 'transformação'."
+                ]
+            },
+            {
+                question: "Qual das seguintes opções melhor expressa a máxima de Claude Bernard sobre a moralidade médica, citada no artigo?",
+                options: [
+                    "O médico deve priorizar o avanço da ciência, mesmo que isso cause malefício a um indivíduo, se o benefício coletivo for maior.",
+                    "A experimentação em humanos é justificável se os resultados beneficiarem o gênero humano em geral.",
+                    "É inaceitável realizar em um ser humano qualquer experimento que possa lhe causar dano, independentemente do benefício para a ciência ou para outros.",
+                    "A moralidade médica consiste em equilibrar os potenciais malefícios ao indivíduo com os benefícios para a ciência."
+                ],
+                answer: 2,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> Esta opção contradiz diretamente o princípio de Bernard, que coloca o indivíduo acima do bem da ciência.",
+                    "<strong>Análise (Incorreta):</strong> Bernard afirma que 'o médico não é ... o médico do gênero humano, mas o médico do indivíduo humano', refutando esta ideia.",
+                    "<strong>Análise (Correta):</strong> O texto cita Bernard: 'nunca executar no homem uma experiência que possa produzir nele maleficio de qualquer espécie'. Esta opção reflete fielmente essa proibição categórica.",
+                    "<strong>Análise (Incorreta):</strong> O princípio de Bernard não é sobre equilíbrio ou julgamento, mas sobre uma proibição absoluta de causar dano deliberadamente em experimentos."
+                ]
+            },
+            {
+                question: "Qual das alternativas abaixo NÃO representa uma das \"trajetórias tecnológicas\" de Dosi para a redução de custos na saúde?",
+                options: [
+                    "O desenvolvimento de medicamentos mais eficazes que substituam cirurgias.",
+                    "A miniaturização de equipamentos, tornando-os mais baratos.",
+                    "A expansão de \"tecnologias intermediárias\", como transplantes, para barateá-las em larga escala.",
+                    "A adoção de técnicas de diagnóstico e tratamento menos invasivas."
+                ],
+                answer: 2,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> Esta é listada como a segunda trajetória de Dosi.",
+                    "<strong>Análise (Incorreta):</strong> Esta é mencionada como a quinta trajetória de Dosi.",
+                    "<strong>Análise (Correta):</strong> Esta opção está incorreta porque as 'tecnologias intermediárias' são associadas ao modelo de Weisbrod como a fase de *maiores* custos, não como uma trajetória de Dosi para a redução de despesas.",
+                    "<strong>Análise (Incorreta):</strong> Esta é a primeira trajetória de Dosi citada no texto."
+                ]
+            },
+            {
+                question: "Sobre a classificação de doenças da OMS em relação aos recursos de P&D, é correto afirmar que:",
+                options: [
+                    "Doenças do Tipo III (ex: AIDS) ocorrem em países ricos e pobres, com investimento moderado.",
+                    "Doenças do Tipo I (ex: Chagas) são majoritariamente de países ricos e recebem muito investimento.",
+                    "Doenças do Tipo II são exclusivas de países pobres (ex: leishmaniose) e não recebem recursos.",
+                    "Doenças do Tipo I (ex: diabetes) ocorrem globalmente e têm P&D robusto, enquanto as do Tipo III (ex: Chagas) são de países pobres e recebem recursos ínfimos."
+                ],
+                answer: 3,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> AIDS é um exemplo de doença do Tipo II, não III.",
+                    "<strong>Análise (Incorreta):</strong> Doença de Chagas é exemplo de Tipo III, predominante em países pobres. Diabetes é um exemplo de Tipo I.",
+                    "<strong>Análise (Incorreta):</strong> Esta é a descrição das doenças do Tipo III. As do Tipo II (como AIDS) não são exclusivas de países pobres.",
+                    "<strong>Análise (Correta):</strong> O texto descreve exatamente essa situação: Tipo I (como diabetes) são globais e bem financiadas, enquanto Tipo III (como Chagas) são de regiões pobres e negligenciadas em P&D."
+                ]
+            },
+            {
+                question: "Qual foi o evento decisivo para o nascimento da biotecnologia moderna e qual sua principal área de investimento atual, segundo o artigo?",
+                options: [
+                    "A invenção do microscópio por Virchow; principal área: agronomia.",
+                    "A descoberta da função glicogênica do fígado por Bernard; principal área: energia limpa.",
+                    "A descrição da circulação sanguínea por Harvey; principal área: indústria têxtil.",
+                    "A descoberta da estrutura do DNA por Watson e Crick; principal área: setor saúde."
+                ],
+                answer: 3,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> A invenção do microscópio é muito anterior e, embora a agronomia seja um campo importante, não é a principal área de investimento.",
+                    "<strong>Análise (Incorreta):</strong> A descoberta de Bernard é do século XIX e da fisiologia, não o marco da biotecnologia moderna.",
+                    "<strong>Análise (Incorreta):</strong> A descoberta de Harvey é do século XVII, muito anterior ao nascimento da biotecnologia moderna.",
+                    "<strong>Análise (Correta):</strong> O artigo aponta a 'descoberta da estrutura duplamente helicoidal do ADN [...] por James Watson e Francis Crick' como o marco decisivo e afirma que 'o setor saúde é responsável por cerca de 85% de todos os recursos investidos em biotecnologia'."
+                ]
+            },
+            {
+                question: "A \"nova obsessão humana\", impulsionada pela tecnociência e acentuada por Lucian Sfez, é:",
+                options: [
+                    "A utopia da eternidade, através do aumento da longevidade.",
+                    "A utopia do prazer, através de novas drogas.",
+                    "A utopia da saúde e do corpo perfeitos.",
+                    "A utopia da beleza, através de novos padrões cosméticos."
+                ],
+                answer: 2,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> Embora seja uma das utopias mencionadas, não é descrita como a 'nova obsessão' central.",
+                    "<strong>Análise (Incorreta):</strong> Também é uma das utopias, mas não a principal segundo a citação de Sfez.",
+                    "<strong>Análise (Correta):</strong> O texto cita Lucian Sfez para afirmar que 'a nova obsessão humana é a utopia da saúde e do corpo perfeitos', que engloba as demais.",
+                    "<strong>Análise (Incorreta):</strong> Outra das utopias mencionadas, mas não a que o autor destaca como a obsessão central."
+                ]
+            },
+            {
+                question: "A razão fundamental pela qual a introdução de novas tecnologias no setor saúde tende a elevar os custos, segundo o texto, é:",
+                options: [
+                    "A rápida obsolescência dos equipamentos.",
+                    "A resistência dos profissionais de saúde a novas tecnologias.",
+                    "O fenômeno cumulativo, onde novas tecnologias se somam às antigas em vez de substituí-las.",
+                    "A ausência de financiamento público para inovação em saúde."
+                ],
+                answer: 2,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> O texto não aponta a obsolescência como a causa principal. O exemplo do estetoscópio, que resiste ao tempo, vai contra essa ideia.",
+                    "<strong>Análise (Incorreta):</strong> O artigo não menciona a resistência dos profissionais como um fator para o aumento de custos.",
+                    "<strong>Análise (Correta):</strong> O texto explica que, diferentemente de outros setores, 'no setor da saúde o fenômeno é cumulativo'. Novas tecnologias se somam às antigas, como o ECG e a ecografia se somaram à ausculta cardíaca.",
+                    "<strong>Análise (Incorreta):</strong> O texto menciona o 'duplo financiamento' (público e privado), contradizendo a ideia de ausência de fundos públicos."
+                ]
+            },
+            {
+                question: "Uma das principais recomendações do artigo para os países em desenvolvimento lidarem com o descompasso tecnológico em saúde é:",
+                options: [
+                    "Abandonar os esforços científicos internos e focar na importação de tecnologias.",
+                    "Desenvolver sistemas nacionais de inovação conectados a redes internacionais, focando nos problemas de saúde locais.",
+                    "Investir prioritariamente em doenças do Tipo I para garantir o interesse da indústria farmacêutica.",
+                    "Criar barreiras patentárias para fortalecer a indústria local de forma autônoma."
+                ],
+                answer: 1,
+                justifications: [
+                    "<strong>Análise (Incorreta):</strong> O texto recomenda o oposto, defendendo o 'esforço científico interno'.",
+                    "<strong>Análise (Correta):</strong> Esta opção resume perfeitamente a estratégia proposta: desenvolver 'sistemas nacionais de inovação', conectar-se às 'redes internacionais de pesquisa' e focar nos 'problemas predominantes nestas regiões'.",
+                    "<strong>Análise (Incorreta):</strong> A recomendação é focar nos problemas locais, que frequentemente são doenças dos Tipos II e III, e não do Tipo I.",
+                    "<strong>Análise (Incorreta):</strong> O artigo sugere a 'conexão internacional', o que é o oposto do isolacionismo proposto por barreiras patentárias."
+                ]
+            }
+        ];
+
+
+        // Elementos do DOM
+        const quizContent = document.getElementById('quiz-content');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionCounterEl = document.getElementById('question-counter');
+        const scoreCounterEl = document.getElementById('score-counter');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const feedbackSectionEl = document.getElementById('feedback-section');
+        const feedbackJustificationEl = document.getElementById('feedback-justification');
+        const nextButton = document.getElementById('next-button');
+        const restartButton = document.getElementById('restart-button');
+
+        // Variáveis de estado do quiz
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questionsOrder = [];
+
+        function shuffleArray(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            questionsOrder = shuffleArray([...Array(quizData.length).keys()]);
+            quizContent.classList.remove('hidden');
+            resultsScreen.classList.add('hidden');
+            updateScoreDisplay();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            feedbackSectionEl.classList.add('hidden');
+            optionsContainerEl.innerHTML = '';
+            
+            const questionIndex = questionsOrder[currentQuestionIndex];
+            const currentQuestion = quizData[questionIndex];
+
+            questionCounterEl.textContent = `Questão ${currentQuestionIndex + 1} de ${quizData.length}`;
+            questionTextEl.textContent = currentQuestion.question;
+
+            currentQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('button');
+                optionElement.className = 'option-card text-left p-4 bg-white border-2 border-slate-200 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400';
+                optionElement.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option}`;
+                optionElement.addEventListener('click', () => selectAnswer(index));
+                optionsContainerEl.appendChild(optionElement);
+            });
+        }
+        
+        function selectAnswer(selectedIndex) {
+            const questionIndex = questionsOrder[currentQuestionIndex];
+            const currentQuestion = quizData[questionIndex];
+            const correctIndex = currentQuestion.answer;
+            const options = optionsContainerEl.children;
+            
+            let isCorrect = selectedIndex === correctIndex;
+
+            if (isCorrect) {
+                score++;
+                updateScoreDisplay();
+            }
+
+            Array.from(options).forEach((button, index) => {
+                button.disabled = true;
+                button.classList.remove('hover:border-blue-500');
+
+                if (index === correctIndex) {
+                    button.classList.add('border-green-500', 'bg-green-50', 'text-green-800');
+                    button.classList.remove('border-slate-200');
+                } else if (index === selectedIndex) {
+                    button.classList.add('border-red-500', 'bg-red-50', 'text-red-800');
+                    button.classList.remove('border-slate-200');
+                }
+            });
+            
+            // Monta o feedback com todas as justificativas
+            let allJustificationsHTML = '<h3 class="font-bold text-md mb-3 text-slate-800">Análise das Alternativas:</h3><ul class="space-y-3">';
+            currentQuestion.justifications.forEach((justification, index) => {
+                let styleClass = '';
+                if (index === correctIndex) {
+                    styleClass = 'bg-green-50 border-l-4 border-green-400 text-green-900';
+                } else if (index === selectedIndex) {
+                    styleClass = 'bg-red-50 border-l-4 border-red-400 text-red-900';
+                } else {
+                     styleClass = 'bg-slate-50 border-l-4 border-slate-300 text-slate-700';
+                }
+                allJustificationsHTML += `<li class="p-3 rounded-r-lg ${styleClass}">${justification}</li>`;
+            });
+            allJustificationsHTML += '</ul>';
+
+            feedbackJustificationEl.innerHTML = allJustificationsHTML;
+            feedbackSectionEl.classList.remove('hidden');
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextButton.textContent = 'Ver Resultados';
+            }
+        }
+
+        function updateScoreDisplay() {
+            scoreCounterEl.textContent = `Pontuação: ${score}`;
+        }
+        
+        function showResults() {
+            quizContent.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('final-score').textContent = `Você acertou ${score} de ${quizData.length}`;
+            document.getElementById('final-percentage').textContent = `Percentual de acerto: ${percentage}%`;
+
+            let message = '';
+            if (percentage >= 90) {
+                message = "Excelente! Você demonstrou um conhecimento aprofundado do tema.";
+            } else if (percentage >= 70) {
+                message = "Muito bom! Um ótimo resultado que mostra uma boa compreensão do artigo.";
+            } else if (percentage >= 50) {
+                message = "Bom estudo! Você está no caminho certo. Continue revisando para fixar os conceitos.";
+            } else {
+                message = "Continue estudando. Refazer o quiz é uma ótima forma de revisar e aprimorar seu conhecimento.";
+            }
+            document.getElementById('results-message').textContent = message;
+        }
+
+        nextButton.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        restartButton.addEventListener('click', () => {
+            nextButton.textContent = 'Próxima Questão';
+            startQuiz();
+        });
+
+        // Inicia o quiz quando a página carrega
+        startQuiz();
+
+    </script>
+</body>
+</html>
+
